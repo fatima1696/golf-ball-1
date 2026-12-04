@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       composition: { description: "Remotion composition id", default: "GolfBall", required: true }
-      frames:      { description: "Frame range (0-150) or all", default: "", required: true }
+      frames:      { description: "Frame range (0-150) or all", default: "0-150", required: true }
       scale:       { description: "Render scale (0.5 for quick tests)", default: "1", required: true }
       voice:
         description: "Narration source"
@@ -45,7 +45,6 @@ jobs:
           sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
           npm install --no-audit --no-fund
           npx remotion browser ensure
-
       # ---------------------------------------------------------------- narration
       - name: Narration (edge-tts)
         if: inputs.voice == 'edge-tts'
@@ -53,7 +52,6 @@ jobs:
           pip install edge-tts
           mkdir -p public
           edge-tts --file script.txt --voice "${{ inputs.voice_name }}" --rate="${{ inputs.rate }}" --write-media public/voice_raw.mp3
-
       - name: Narration (ElevenLabs)
         if: inputs.voice == 'elevenlabs'
         env:
@@ -62,7 +60,6 @@ jobs:
         run: |
           test -n "$ELEVENLABS_API_KEY" || { echo "::error::add ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID as repository secrets"; exit 1; }
           node scripts/tts-elevenlabs.mjs script.txt public/voice_raw.mp3
-
       - name: Narration (uploaded file)
         if: inputs.voice == 'upload'
         run: test -f public/voice_raw.mp3 || { echo "::error::commit your narration as public/voice_raw.mp3"; exit 1; }
@@ -79,7 +76,6 @@ jobs:
           d=float("$D"); lo=float("$MIN_SEC"); hi=float("$MAX_SEC")
           assert lo <= d <= hi, f"narration is {d:.1f}s, expected {lo:.0f}-{hi:.0f}s: check the voice/rate or the script"
           PY
-
       # ---------------------------------------------------------------- word timing -> scene timing
       - name: Transcribe with Whisper (word timestamps)
         run: |
@@ -93,14 +89,12 @@ jobs:
           json.dump(words, open("public/captions.json", "w"))
           print(len(words), "words")
           PY
-
       - name: Build script JSON and re-time scenes
         run: |
           SECS=$(python3 -c "import math;print(math.ceil(float('$VOICE_SEC')+1.0))")
           node scripts/build-script-json.mjs script.txt "$PLAN" "$DATA" "$SECS"
           node scripts/retime.mjs "$DATA" public/captions.json
           cp "$DATA" src/data/script.json
-
       # ---------------------------------------------------------------- music and effects
       - name: Music bed, sound effects, cues
         run: |
@@ -110,7 +104,6 @@ jobs:
           cp "$DATA" src/data/script.json
           npx tsx scripts/selftest-golf.ts
           npx tsx scripts/selftest-project.ts
-
       # ---------------------------------------------------------------- render
       - name: Render
         run: |
@@ -118,7 +111,6 @@ jobs:
           ARGS="--gl=swangle --scale=${{ inputs.scale }} --concurrency=2"
           if [ "${{ inputs.frames }}" != "all" ]; then ARGS="$ARGS --frames=${{ inputs.frames }}"; fi
           npx remotion render src/index.ts "${{ inputs.composition }}" out/golfball.mp4 $ARGS
-
       - name: Check the MP4 has audible audio
         run: |
           ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 out/golfball.mp4 | grep -q . \
@@ -127,7 +119,6 @@ jobs:
           echo "mean volume: ${MEAN:-none} dB"
           python3 -c "import sys; m=float('${MEAN:--99}'); sys.exit(0 if m > -50 else 1)" \
             || { echo "::error::audio is silent (mean $MEAN dB): check public/voice.mp3 and meta.voiceFile"; exit 1; }
-
       - uses: actions/upload-artifact@v4
         with:
           name: golfball-${{ github.run_number }}
