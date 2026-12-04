@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       composition: { description: "Remotion composition id", default: "GolfBall", required: true }
-      frames:      { description: "Frame range (0-150) or all", default: "0-150", required: true }
+      frames:      { description: "Frame range (0-150) or all", default: "", required: true }
       scale:       { description: "Render scale (0.5 for quick tests)", default: "1", required: true }
       voice:
         description: "Narration source"
