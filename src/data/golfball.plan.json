@@ -1,0 +1,25 @@
+{
+  "meta": { "id": "golfball", "family": "explainer", "fps": 30, "width": 720, "height": 1280, "durationSec": 35, "plaque": "" },
+  "accents": [
+    { "match": "dimples", "color": "#2dd4bf" },
+    { "match": "drag", "color": "#fb7185" },
+    { "match": "wake", "color": "#fb923c" }
+  ],
+  "scenes": [
+    { "id": "hook",   "component": "GolfHook",   "from": 0, "to": 0, "sentences": [0, 0] },
+    { "id": "smooth", "component": "GolfSmooth", "from": 0, "to": 0, "sentences": [1, 2], "xf": 0.3, "xfStyle": "whip" },
+    { "id": "stir",   "component": "GolfStir",   "from": 0, "to": 0, "sentences": [3, 4], "xf": 0.3, "xfStyle": "wipe" },
+    { "id": "wake",   "component": "GolfWake",   "from": 0, "to": 0, "sentences": [5, 7], "xf": 0.3, "xfStyle": "fade" },
+    { "id": "spin",   "component": "GolfSpin",   "from": 0, "to": 0, "sentences": [8, 8], "xf": 0.3, "xfStyle": "whip" },
+    { "id": "close",  "component": "GolfClose",  "from": 0, "to": 0, "sentences": [9, 9], "xf": 0.3, "xfStyle": "flash" }
+  ],
+  "overlays": [
+    { "type": "title",  "from": 0, "to": 0, "sentence": 0, "sentenceEnd": 0, "line1": "WHY GOLF BALLS", "line2": "HAVE DIMPLES" },
+    { "type": "number", "from": 0, "to": 0, "sentence": 0, "offset": 3.35, "x": 0.5, "y": 0.19, "text": "2×" },
+    { "type": "pill",   "from": 0, "to": 0, "sentence": 1, "offset": 1.0,  "x": 0.5, "y": 0.22, "text": "Wake" },
+    { "type": "pill",   "from": 0, "to": 0, "sentence": 2, "offset": 1.5,  "x": 0.5, "y": 0.22, "text": "Drag" },
+    { "type": "pill",   "from": 0, "to": 0, "sentence": 3, "offset": 0.5,  "x": 0.5, "y": 0.22, "text": "Boundary layer" },
+    { "type": "pill",   "from": 0, "to": 0, "sentence": 8, "offset": 1.2,  "x": 0.5, "y": 0.22, "text": "Lift from spin" },
+    { "type": "number", "from": 0, "to": 0, "sentence": 9, "offset": 1.6,  "x": 0.5, "y": 0.19, "text": "2×" }
+  ]
+}
